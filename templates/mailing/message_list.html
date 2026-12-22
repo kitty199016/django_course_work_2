@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Сообщения{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Шаблоны сообщений</h2>
+    <a href="{% url 'mailing:message_create' %}" class="btn btn-primary">+ Создать сообщение</a>
+</div>
+
+<table class="table table-striped bg-white shadow-sm">
+    <thead>
+        <tr>
+            <th>Тема письма</th>
+            <th>Текст</th>
+            <th>Владелец</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for msg in object_list %}
+        <tr>
+            <td>{{ msg.subject }}</td>
+            <td>{{ msg.body|truncatechars:60 }}</td>
+            <td>{{ msg.owner.email }}</td>
+            <td>
+                {% if msg.owner == user or user.is_superuser %}
+                <a href="{% url 'mailing:message_update' msg.pk %}" class="btn btn-sm btn-outline-primary">Изменить</a>
+                <a href="{% url 'mailing:message_delete' msg.pk %}" class="btn btn-sm btn-outline-danger">Удалить</a>
+                {% else %}
+                <span class="text-muted small">Только просмотр</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4" class="text-center">Сообщений пока нет.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

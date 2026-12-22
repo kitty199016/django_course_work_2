@@ -1,23 +1,36 @@
 import smtplib
 from django.conf import settings
+from django.core.cache import cache
 from django.core.mail import send_mail
 from django.utils import timezone
-from .models import Mailing, MailingAttempt, Client
-from django.core.cache import cache
+from .models import Client, Mailing, MailingAttempt
+
+
+def get_cached_clients(user):
+    """Возвращает кешированный список клиентов с учетом прав доступа."""
+    if not settings.CACHE_ENABLED:
+        if user.groups.filter(name='Managers').exists() or user.is_superuser:
+            return Client.objects.all()
+        return Client.objects.filter(owner=user)
+
+    key = f'clients_list_{user.pk}'
+    clients = cache.get(key)
+    if clients is None:
+        if user.groups.filter(name='Managers').exists() or user.is_superuser:
+            clients = list(Client.objects.all())
+        else:
+            clients = list(Client.objects.filter(owner=user))
+        cache.set(key, clients, 60 * 15)  # 15 минут
+    return clients
 
 
 def send_mailing(mailing: Mailing) -> tuple[bool, str]:
-    """
-    Запускает отправку писем для переданной рассылки.
-    Возвращает кортеж (успех: bool, сообщение_для_пользователя: str).
-    """
+    """Ручной запуск рассылки с проверкой времени и записью попыток через batch."""
     now = timezone.now()
 
-    # 1. Проверка временного окна
     if not (mailing.start_time <= now <= mailing.end_time):
         return False, 'Ошибка: текущее время не входит в период активности рассылки.'
 
-    # 2. Обновление статуса рассылки при необходимости
     if mailing.status != Mailing.STATUS_STARTED:
         mailing.status = Mailing.STATUS_STARTED
         mailing.save(update_fields=['status'])
@@ -28,7 +41,6 @@ def send_mailing(mailing: Mailing) -> tuple[bool, str]:
 
     attempts_to_create = []
 
-    # 3. Отправка писем каждому клиенту
     for client in recipients:
         try:
             send_mail(
@@ -54,19 +66,5 @@ def send_mailing(mailing: Mailing) -> tuple[bool, str]:
                 )
             )
 
-    # 4. Массовое сохранение попыток (batch)
     MailingAttempt.objects.bulk_create(attempts_to_create)
-
     return True, f'Рассылка выполнена. Обработано получателей: {len(attempts_to_create)}.'
-
-
-def get_cached_clients():
-    if not settings.CACHE_ENABLED:
-        return Client.objects.all()
-
-    key = 'clients_list'
-    clients = cache.get(key)
-    if clients is None:
-        clients = Client.objects.all()
-        cache.set(key, clients, 60 * 15)  # кеш на 15 минут
-    return clients
