@@ -147,3 +147,8 @@ if CACHE_ENABLED:
             'LOCATION': 'redis://127.0.0.1:6379',
         }
     }
+
+STATIC_URL = '/static/'
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',
+]
