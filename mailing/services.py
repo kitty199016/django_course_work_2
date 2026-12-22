@@ -2,7 +2,8 @@ import smtplib
 from django.conf import settings
 from django.core.mail import send_mail
 from django.utils import timezone
-from .models import Mailing, MailingAttempt
+from .models import Mailing, MailingAttempt, Client
+from django.core.cache import cache
 
 
 def send_mailing(mailing: Mailing) -> tuple[bool, str]:
@@ -57,3 +58,15 @@ def send_mailing(mailing: Mailing) -> tuple[bool, str]:
     MailingAttempt.objects.bulk_create(attempts_to_create)
 
     return True, f'Рассылка выполнена. Обработано получателей: {len(attempts_to_create)}.'
+
+
+def get_cached_clients():
+    if not settings.CACHE_ENABLED:
+        return Client.objects.all()
+
+    key = 'clients_list'
+    clients = cache.get(key)
+    if clients is None:
+        clients = Client.objects.all()
+        cache.set(key, clients, 60 * 15)  # кеш на 15 минут
+    return clients
