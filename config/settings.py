@@ -133,16 +133,10 @@ MAILERS = {
     },
 }
 
-AUTH_USER_MODEL = 'users.User'
-
 LOGIN_URL = 'users:login'
 LOGIN_REDIRECT_URL = 'mailing:home'
 LOGOUT_REDIRECT_URL = 'mailing:home'
 AUTH_USER_MODEL = 'users.User'
-
-LOGIN_URL = 'users:login'
-LOGIN_REDIRECT_URL = 'mailing:home'
-LOGOUT_REDIRECT_URL = 'mailing:home'
 
 CACHE_ENABLED = True
 if CACHE_ENABLED:
@@ -153,7 +147,6 @@ if CACHE_ENABLED:
         }
     }
 
-STATIC_URL = '/static/'
 STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
