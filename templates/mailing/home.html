@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load cache %}
+
+{% block title %}Главная — Статистика{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Сводка сервиса рассылок</h1>
+
+{% cache 300 general_stats %}
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card text-bg-primary h-100">
+            <div class="card-body">
+                <h5 class="card-title">Всего рассылок</h5>
+                <p class="display-4">{{ total_mailings }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-bg-success h-100">
+            <div class="card-body">
+                <h5 class="card-title">Активных рассылок</h5>
+                <p class="display-4">{{ active_mailings }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-bg-info h-100">
+            <div class="card-body">
+                <h5 class="card-title">Уникальных получателей</h5>
+                <p class="display-4">{{ unique_clients }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endcache %}
+
+{% if user.is_authenticated %}
+<h3 class="mb-3">Ваша личная статистика</h3>
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card border-success">
+            <div class="card-body">
+                <h6 class="text-muted">Успешных попыток / Отправлено писем</h6>
+                <p class="h2 text-success">{{ successful_attempts }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-danger">
+            <div class="card-body">
+                <h6 class="text-muted">Неуспешных попыток</h6>
+                <p class="h2 text-danger">{{ failed_attempts }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

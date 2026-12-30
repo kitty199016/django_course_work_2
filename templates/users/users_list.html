@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Пользователи сервиса{% endblock %}
+
+{% block content %}
+<h2 class="mb-3">Управление пользователями</h2>
+<table class="table bg-white shadow-sm">
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>Статус</th>
+            <th>Действие</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in object_list %}
+        <tr>
+            <td>{{ u.email }}</td>
+            <td>{% if u.is_active %}<span class="text-success">Активен</span>{% else %}<span class="text-danger">Заблокирован</span>{% endif %}</td>
+            <td>
+                {% if perms.users.can_block_user and not u.is_superuser %}
+                    <a href="{% url 'users:toggle_block' u.pk %}" class="btn btn-sm {% if u.is_active %}btn-danger{% else %}btn-success{% endif %}">
+                        {% if u.is_active %}Заблокировать{% else %}Разблокировать{% endif %}
+                    </a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+
